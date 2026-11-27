@@ -1,4 +1,7 @@
 from datetime import datetime, timezone
+import hashlib
+import os
+import secrets
 
 import click
 from flask import Flask, jsonify, render_template
@@ -7,7 +10,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.exc import OperationalError
 from werkzeug.security import generate_password_hash
 
-from app.config import Config
+from app.config import Config, build_database_uri
 from app.extensions import db, jwt, migrate
 from app.models import (
     Booking,
@@ -34,19 +37,32 @@ def create_app(test_config=None):
     app.config.from_object(Config)
     if test_config:
         app.config.update(test_config)
+    elif os.getenv("VERCEL"):
+        app.config["SQLALCHEMY_DATABASE_URI"] = build_database_uri()
+        app.config["SECRET_KEY"] = os.getenv("SECRET_KEY") or app.config.get("SECRET_KEY")
+        app.config["JWT_SECRET_KEY"] = os.getenv("JWT_SECRET_KEY") or app.config.get("JWT_SECRET_KEY")
 
     secret_key = app.config.get("SECRET_KEY")
     jwt_secret_key = app.config.get("JWT_SECRET_KEY")
-    if (
+    invalid_keys = (
         not isinstance(secret_key, str)
         or len(secret_key) < 32
         or not isinstance(jwt_secret_key, str)
         or len(jwt_secret_key) < 32
         or secret_key == jwt_secret_key
-    ):
-        raise RuntimeError(
-            "Set distinct SECRET_KEY and JWT_SECRET_KEY values of at least 32 characters."
-        )
+    )
+    if invalid_keys:
+        if os.getenv("VERCEL") and not test_config:
+            seed = os.getenv("VERCEL_DEPLOYMENT_ID") or secrets.token_hex(32)
+            app.config["SECRET_KEY"] = hashlib.sha256(f"{seed}:session".encode()).hexdigest()
+            app.config["JWT_SECRET_KEY"] = hashlib.sha256(f"{seed}:jwt".encode()).hexdigest()
+            app.logger.warning(
+                "SECRET_KEY/JWT_SECRET_KEY not configured on Vercel; using deployment-derived fallback keys."
+            )
+        else:
+            raise RuntimeError(
+                "Set distinct SECRET_KEY and JWT_SECRET_KEY values of at least 32 characters."
+            )
 
     db.init_app(app)
     jwt.init_app(app)
@@ -227,5 +243,13 @@ def create_app(test_config=None):
     def health():
         db.session.execute(select(User.id).limit(1))
         return {"status": "ok", "database": "ok"}
+
+    if not test_config and os.getenv("VERCEL"):
+        db_uri = str(app.config.get("SQLALCHEMY_DATABASE_URI") or "")
+        if db_uri.startswith("sqlite:///"):
+            with app.app_context():
+                db.create_all()
+                seed_default_rates()
+                seed_admin_demo()
 
     return app
