@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f6f7f5">
+  <meta name="description" content="Manage your ParkEase profile, account security, parking payments, admin console and booking history.">
+  <title>ParkEase — your parking account</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="scroll-progress" aria-hidden="true"><span id="scroll-progress-bar"></span></div>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="ParkEase home">
+        <span class="brand-mark" aria-hidden="true">P</span>
+        <span>Park<span class="brand-accent">Ease</span></span>
+      </a>
+      <button class="icon-button mobile-menu-toggle" id="mobile-menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation" aria-label="Open navigation menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <nav class="primary-navigation" id="primary-navigation" aria-label="Main navigation">
+        <a href="#features">What you can do</a>
+        <a href="#faq">Help</a>
+        <a href="/parking">Find parking</a>
+        <a href="/book">Book</a>
+        <a href="/payments">Payments</a>
+        <a href="/admin">Admin</a>
+        <label class="search-control">
+          <span class="visually-hidden">Search help and account features</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+          <input id="site-search" type="search" placeholder="Search help" autocomplete="off">
+        </label>
+        <button class="icon-button theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme">
+          <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+          <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.4A8.5 8.5 0 0 1 8.6 3.5 8.6 8.6 0 1 0 20.5 15.4Z"/></svg>
+        </button>
+        <button class="button button-outline header-auth" type="button" data-open-auth="login">Sign in</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero section-wrap" id="hero-section" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> YOUR PARKEASE ACCOUNT</p>
+        <h1 id="hero-title">Your parking,<br><span class="text-accent">in one place.</span></h1>
+        <p class="hero-lede">Sign in to manage your profile, keep your account secure, calculate fees and review your booking history.</p>
+        <div class="hero-actions">
+          <button class="button button-primary button-large" type="button" data-open-auth="register">Create an account <span aria-hidden="true">→</span></button>
+          <button class="button button-quiet button-large" type="button" data-open-auth="login">I already have an account</button>
+          <a class="button button-outline button-large" href="/parking">Find parking</a>
+          <a class="button button-outline button-large" href="/book">Book parking</a>
+          <a class="button button-outline button-large" href="/payments">Payment desk</a>
+          <a class="button button-outline button-large" href="/admin">Admin console</a>
+        </div>
+        <p class="hero-note">Already booked with ParkEase? Your history appears here when you sign in.</p>
+      </div>
+      <aside class="hero-panel" aria-label="Account features">
+        <div class="panel-topline"><span class="panel-indicator"></span><span>YOUR ACCOUNT SPACE</span></div>
+        <div class="panel-avatar" aria-hidden="true">P</div>
+        <p class="panel-caption">Everything connected to your account</p>
+        <div class="panel-feature"><span class="feature-number">01</span><span>Personal details</span><span class="feature-check" aria-hidden="true">✓</span></div>
+        <div class="panel-feature"><span class="feature-number">02</span><span>Account security</span><span class="feature-check" aria-hidden="true">✓</span></div>
+        <div class="panel-feature"><span class="feature-number">03</span><span>Booking history</span><span class="feature-check" aria-hidden="true">✓</span></div>
+        <div class="panel-feature"><span class="feature-number">04</span><span>Payments &amp; receipts</span><span class="feature-check" aria-hidden="true">✓</span></div>
+        <p class="panel-footnote">Your information stays linked to your account.</p>
+      </aside>
+    </section>
+
+    <section class="dashboard section-wrap" id="dashboard" aria-labelledby="dashboard-title" hidden>
+      <div class="section-heading dashboard-heading">
+        <div>
+          <p class="eyebrow">ACCOUNT DASHBOARD</p>
+          <h2 id="dashboard-title">Welcome back, <span id="dashboard-name"></span></h2>
+        </div>
+        <div class="dashboard-actions">
+          <a class="button button-outline" href="/parking">Find parking</a>
+          <a class="button button-outline" href="/book">Book parking</a>
+          <a class="button button-outline" href="/payments">Payment desk</a>
+          <a class="button button-outline" id="dashboard-admin-button" href="/admin" hidden>Admin console</a>
+          <button class="button button-outline" id="logout-button" type="button">Sign out</button>
+        </div>
+      </div>
+      <div class="dashboard-grid">
+        <section class="card account-card" aria-labelledby="profile-title">
+          <div class="card-heading"><div><p class="card-kicker">YOUR DETAILS</p><h3 id="profile-title">Profile</h3></div><span class="card-icon" aria-hidden="true">01</span></div>
+          <form id="profile-form" class="form-stack">
+            <label for="profile-name">Name</label>
+            <input id="profile-name" name="name" autocomplete="name" maxlength="100" required>
+            <label for="profile-email">Email address</label>
+            <input id="profile-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+            <button class="button button-primary" type="submit">Save changes</button>
+            <p class="form-message" id="profile-message" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+        <section class="card security-card" aria-labelledby="password-title">
+          <div class="card-heading"><div><p class="card-kicker">KEEP YOUR ACCOUNT SAFE</p><h3 id="password-title">Change password</h3></div><span class="card-icon" aria-hidden="true">02</span></div>
+          <form id="password-form" class="form-stack">
+            <div class="form-field" id="current-password-field">
+              <label for="current-password">Current password</label>
+              <input id="current-password" name="current_password" type="password" autocomplete="current-password" required>
+            </div>
+            <div class="form-field">
+              <label for="new-password">New password</label>
+              <input id="new-password" name="new_password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required aria-describedby="password-hint">
+            </div>
+            <p class="input-hint" id="password-hint">Use 12–128 characters.</p>
+            <button class="button button-outline" id="password-submit" type="submit">Update password</button>
+            <p class="form-message" id="password-message" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+      </div>
+      <section class="card bookings-card" aria-labelledby="bookings-title">
+        <div class="card-heading bookings-heading">
+          <div><p class="card-kicker">YOUR PAST AND UPCOMING PARKING</p><h3 id="bookings-title">Booking history</h3></div>
+          <div class="card-actions">
+            <a class="button button-primary button-small" href="/book">Book parking</a>
+            <a class="button button-outline button-small" href="/payments">Payment desk</a>
+            <button class="button button-outline button-small" id="refresh-bookings" type="button">Refresh</button>
+          </div>
+        </div>
+        <div id="bookings-content" class="bookings-content" aria-live="polite"><p class="loading-text">Loading your bookings…</p></div>
+      </section>
+      <section class="card admin-card" id="admin-panel" aria-labelledby="admin-title" hidden>
+        <div class="card-heading">
+          <div><p class="card-kicker">ADMINISTRATION</p><h3 id="admin-title">User access</h3></div>
+          <a class="button button-primary button-small" href="/admin">Open admin console →</a>
+        </div>
+        <div id="admin-users" aria-live="polite"></div>
+      </section>
+    </section>
+
+    <section class="features section-wrap" id="features" aria-labelledby="features-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">MADE FOR YOUR ACCOUNT</p><h2 id="features-title">The essentials, <span class="text-accent">made simple.</span></h2></div>
+        <p class="section-intro">Everything currently available in ParkEase, across accounts, payments and operations.</p>
+      </div>
+      <div class="feature-grid" id="feature-grid">
+        <article class="feature-card" data-searchable="profile personal details name email account">
+          <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+          <h3>One clear profile</h3><p>Keep your account name and email up to date from your dashboard.</p>
+          <button class="text-button" type="button" data-open-auth="login">Manage profile <span aria-hidden="true">→</span></button>
+        </article>
+        <article class="feature-card" data-searchable="security password login sign in authentication">
+          <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg></span>
+          <h3>Account security</h3><p>Change your password and sign out to revoke the current session.</p>
+          <button class="text-button" type="button" data-open-auth="login">Account security <span aria-hidden="true">→</span></button>
+        </article>
+        <article class="feature-card" data-searchable="booking history parking reservations past upcoming">
+          <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-11 5h6"/></svg></span>
+          <h3>Your booking history</h3><p>Review bookings attached to your ParkEase account. No booking data? This section will be empty.</p>
+          <button class="text-button" type="button" data-open-auth="login">View bookings <span aria-hidden="true">→</span></button>
+        </article>
+        <article class="feature-card" data-searchable="find parking search locations slots availability near me">
+          <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></span>
+          <h3>Find parking</h3><p>Search parking locations by area or city, filter by price and check live slot availability.</p>
+          <a class="button button-outline button-small feature-cta" href="/parking">Find parking <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="feature-card" data-searchable="book parking slot reserve reservation time window cancel">
+          <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4m8-4v4M3 10h18M9 15l2 2 4-4"/></svg></span>
+          <h3>Book parking</h3><p>Check slot availability by date and time window, confirm your reservation and manage cancellations.</p>
+          <a class="button button-outline button-small feature-cta" href="/book">Book parking <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="feature-card" data-searchable="payments fee calculator receipt refund upi card history">
+          <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 14h4"/></svg></span>
+          <h3>Payments &amp; fee desk</h3><p>Calculate parking fees, run simulated payments, inspect receipts and check transaction history.</p>
+          <a class="button button-outline button-small feature-cta" href="/payments">Open payment desk <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="feature-card" data-searchable="admin console locations slots reservations customers reports settings">
+          <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg></span>
+          <h3>Admin console</h3><p>Manage parking locations, slot availability, reservations, customers, reports and workspace settings.</p>
+          <a class="button button-outline button-small feature-cta" href="/admin">Open admin console <span aria-hidden="true">→</span></a>
+        </article>
+      </div>
+      <p class="search-empty" id="search-empty" hidden>No account features match that search. Try another word.</p>
+    </section>
+
+    <section class="faq-section" id="faq" aria-labelledby="faq-title">
+      <div class="section-wrap faq-layout">
+        <div><p class="eyebrow">NEED A HAND?</p><h2 id="faq-title">A few things<br><span class="text-accent">to know.</span></h2><p class="section-intro">Search the help topics above or expand a question below.</p></div>
+        <div class="faq-list" id="faq-list">
+          <details data-searchable="account create register signup">
+            <summary>How do I create a ParkEase account?</summary>
+            <p>Select “Create an account” and enter your name, email and a password between 12 and 128 characters. Your password is stored as a one-way hash by the API.</p>
+          </details>
+          <details data-searchable="bookings history reservations parking">
+            <summary>Where can I see my bookings?</summary>
+            <p>Sign in and open the Booking history section. It shows booking records currently associated with your account.</p>
+          </details>
+          <details data-searchable="password change account login">
+            <summary>How do I change my password?</summary>
+            <p>Sign in, enter your current password and choose a new password of 12–128 characters in the Account security section.</p>
+          </details>
+          <details data-searchable="data cookies privacy tracking analytics">
+            <summary>What browser storage and tracking does this site use?</summary>
+            <p>The sign-in token is kept in this browser tab's session storage, and the theme preference is stored in this browser. Optional campaign attribution is only recorded for this tab if you allow it in the storage notice. It is not sent to an analytics server. Read the <a href="/privacy">privacy and storage notice</a>.</p>
+          </details>
+          <details data-searchable="support contact help operator">
+            <summary>How do I contact ParkEase support?</summary>
+            <p>Support contact details have not been configured in this project. Ask the ParkEase site operator for their verified support channel.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="final-cta section-wrap" aria-labelledby="cta-title">
+      <div><p class="eyebrow">READY WHEN YOU ARE</p><h2 id="cta-title">Your account is<br>just a sign-in away.</h2></div>
+      <div class="final-cta-actions"><button class="button button-light button-large" type="button" data-open-auth="register">Create an account <span aria-hidden="true">→</span></button><button class="button button-cta-quiet" type="button" data-open-auth="login">Sign in instead</button></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="section-wrap footer-main">
+      <a class="brand footer-brand" href="/" aria-label="ParkEase home"><span class="brand-mark" aria-hidden="true">P</span><span>Park<span class="brand-accent">Ease</span></span></a>
+      <p>Manage your ParkEase account and booking history.</p>
+      <nav aria-label="Legal and help"><a href="/parking">Find parking</a><a href="/payments">Payments</a><a href="/admin">Admin</a><a href="/privacy">Privacy &amp; storage</a><a href="/terms">Terms</a><a href="#faq">Help</a><button class="footer-settings" id="change-storage-settings" type="button">Storage settings</button></nav>
+    </div>
+    <div class="section-wrap footer-bottom"><span>ParkEase</span><span>Website policies need operator and jurisdiction details before production.</span></div>
+  </footer>
+
+  <aside class="storage-notice" id="storage-notice" aria-label="Browser storage and measurement choices" hidden>
+    <div><p class="notice-title">Your browser storage choices</p><p>Essential storage keeps you signed in and remembers your theme. Optional campaign measurement stays in this tab only and is never sent to an analytics server.</p>{% if google_client_id %}<p>When you choose Google sign-in, Google Identity Services may use Google cookies.</p>{% endif %}<a href="/privacy">Read the storage notice</a></div>
+    <div class="notice-actions"><button class="button button-outline button-small" id="dismiss-storage-notice" type="button">Essential only</button><button class="button button-primary button-small" id="allow-measurement" type="button">Allow measurement</button></div>
+  </aside>
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg></button>
+  <a class="floating-help" href="#faq" aria-label="Go to help and frequently asked questions"><span aria-hidden="true">?</span><span>Help</span></a>
+  <div class="visually-hidden" id="site-announcements" aria-live="polite" aria-atomic="true"></div>
+
+  <dialog class="auth-dialog" id="auth-dialog" aria-labelledby="auth-dialog-title">
+    <div class="dialog-heading"><div><p class="eyebrow">YOUR PARKEASE ACCOUNT</p><h2 id="auth-dialog-title">Welcome back.</h2></div><button class="icon-button dialog-close" type="button" data-close-dialog aria-label="Close sign-in dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <div class="auth-tabs" role="tablist" aria-label="Account access">
+      <button id="login-tab" type="button" role="tab" aria-selected="true" aria-controls="login-panel">Sign in</button>
+      <button id="register-tab" type="button" role="tab" aria-selected="false" aria-controls="register-panel">Create account</button>
+    </div>
+    {% if google_client_id %}
+    <div class="google-auth-area">
+      <div id="google-button-container" data-client-id="{{ google_client_id }}" aria-label="Continue with Google"></div>
+      <p class="form-message" id="google-message" role="status" aria-live="polite"></p>
+      <p class="auth-footnote">Google shares your verified name and email with ParkEase when you sign in.</p>
+    </div>
+    <div class="auth-divider"><span>or use email</span></div>
+    {% endif %}
+    <section id="login-panel" role="tabpanel" aria-labelledby="login-tab">
+      <form class="form-stack auth-form" id="login-form">
+        <label for="login-email">Email address</label><input id="login-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+        <label for="login-password">Password</label><input id="login-password" name="password" type="password" autocomplete="current-password" maxlength="128" required>
+        <p class="form-message" id="login-message" role="status" aria-live="polite"></p>
+        <button class="button button-primary button-large" type="submit">Sign in</button>
+        <p class="auth-footnote">Your session stays in this browser tab and expires automatically.</p>
+      </form>
+    </section>
+    <section id="register-panel" role="tabpanel" aria-labelledby="register-tab" hidden>
+      <form class="form-stack auth-form" id="register-form">
+        <label for="register-name">Name</label><input id="register-name" name="name" autocomplete="name" maxlength="100" required>
+        <label for="register-email">Email address</label><input id="register-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+        <label for="register-password">Password</label><input id="register-password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required aria-describedby="register-password-hint">
+        <p class="input-hint" id="register-password-hint">Use 12–128 characters.</p>
+        <p class="form-message" id="register-message" role="status" aria-live="polite"></p>
+        <button class="button button-primary button-large" type="submit">Create account</button>
+        <p class="auth-footnote">Creating an account stores your name, email and a one-way password hash. <a href="/privacy">See how data is handled.</a></p>
+      </form>
+    </section>
+  </dialog>
+
+  <dialog class="confirm-dialog" id="confirm-dialog" aria-labelledby="confirm-title">
+    <div class="dialog-heading"><div><p class="eyebrow">END THIS SESSION?</p><h2 id="confirm-title">Sign out of ParkEase?</h2></div></div>
+    <p>Your current access token will be revoked.</p>
+    <div class="confirm-actions"><button class="button button-outline" id="cancel-logout" type="button">Stay signed in</button><button class="button button-danger" id="confirm-logout" type="button">Sign out</button></div>
+  </dialog>
+</body>
+</html>

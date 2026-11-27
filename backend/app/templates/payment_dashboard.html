@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f5f7fc">
+  <meta name="description" content="Calculate parking fees, process simulated payments, inspect receipts, and review payment history in ParkEase.">
+  <title>Payments — ParkEase</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/payment.css') }}">
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/payment.js') }}" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="ParkEase home">
+        <span class="brand-mark" aria-hidden="true">P</span>
+        <span>Park<span class="brand-accent">Ease</span></span>
+      </a>
+      <button class="icon-button mobile-menu-toggle" id="mobile-menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation" aria-label="Open navigation menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <nav class="primary-navigation" id="primary-navigation" aria-label="Main navigation">
+        <a href="/">Account</a>
+        <a href="/parking">Find parking</a>
+        <a href="/book">Book parking</a>
+        <a href="/payments" aria-current="page">Payments</a>
+        <a href="/admin">Admin</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+        <button class="icon-button theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme">
+          <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+          <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.4A8.5 8.5 0 0 1 8.6 3.5 8.6 8.6 0 1 0 20.5 15.4Z"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="section-wrap payment-main">
+    <section class="payment-header" aria-labelledby="payments-title">
+      <div>
+        <p class="eyebrow"><span class="eyebrow-dot"></span> PARKEASE · PAYMENTS &amp; FEES</p>
+        <h1 id="payments-title">Payment <span class="text-accent">desk.</span></h1>
+        <p class="payment-lede">Preview parking fees, run simulated payments, inspect receipts, and review per-user transaction history.</p>
+      </div>
+      <div class="payment-status-box">
+        <span id="api-indicator" class="api-indicator"><span></span><span class="api-indicator-label">Connecting</span></span>
+        <div class="heading-date">
+          <span class="date-kicker">LOCAL DATE</span>
+          <strong id="today-label">--</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="workspace-grid" aria-label="Payment tools">
+      <section class="card charge-panel" aria-labelledby="charge-title">
+        <div class="card-heading">
+          <div>
+            <p class="card-kicker">01 · NEW TRANSACTION</p>
+            <h2 id="charge-title">Create a charge</h2>
+          </div>
+          <span class="card-icon" aria-hidden="true">01</span>
+        </div>
+
+        <form id="payment-form" class="form-stack">
+          <div class="field-row">
+            <div class="form-field">
+              <label for="payment-booking-id">Booking ID</label>
+              <input id="payment-booking-id" name="booking_id" type="number" min="1" placeholder="e.g. 101" required>
+            </div>
+            <div class="form-field">
+              <label for="payment-user-id">User ID</label>
+              <input id="payment-user-id" name="user_id" type="number" min="1" placeholder="e.g. 1" required>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="form-field">
+              <label for="vehicle-type">Vehicle type</label>
+              <select name="vehicle_type" id="vehicle-type" required>
+                <option value="">Loading rates…</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="payment-method">Payment method</label>
+              <select id="payment-method" name="payment_method">
+                <option value="simulated_upi">UPI (Simulated)</option>
+                <option value="simulated_card">Card (Simulated)</option>
+                <option value="simulated_cash">Cash (Simulated)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="form-field">
+              <label for="entry-time">Entry time</label>
+              <input name="entry_time" id="entry-time" type="datetime-local" required>
+            </div>
+            <div class="form-field">
+              <label for="exit-time">Exit time</label>
+              <input name="exit_time" id="exit-time" type="datetime-local" required>
+            </div>
+          </div>
+
+          <div class="fee-preview" aria-live="polite">
+            <div class="preview-copy">
+              <span class="preview-label">FEE PREVIEW</span>
+              <span id="fee-note">Choose a vehicle and parking times</span>
+            </div>
+            <strong id="fee-amount">--</strong>
+          </div>
+
+          <div class="payment-actions">
+            <button id="preview-button" class="button button-outline" type="button">Preview fee</button>
+            <button id="submit-payment" class="button button-primary" type="submit">Process payment <span aria-hidden="true">→</span></button>
+          </div>
+
+          <div class="demo-outcome">
+            <label for="force-result">Simulated gateway outcome</label>
+            <select id="force-result" name="force_result">
+              <option value="">Random (95% success)</option>
+              <option value="success">Force success</option>
+              <option value="fail">Force failure</option>
+            </select>
+          </div>
+        </form>
+
+        <div id="payment-result" class="payment-result" hidden aria-live="polite"></div>
+      </section>
+
+      <div class="utility-column">
+        <section id="transactions" class="card transaction-panel" aria-labelledby="transaction-title">
+          <div class="card-heading">
+            <div>
+              <p class="card-kicker">02 · LOOKUP</p>
+              <h2 id="transaction-title">Transaction tools</h2>
+            </div>
+            <span class="card-icon" aria-hidden="true">02</span>
+          </div>
+          <form id="transaction-form" class="lookup-form">
+            <label class="visually-hidden" for="transaction-id">Transaction ID</label>
+            <input id="transaction-id" type="text" placeholder="TXN-YYYYMMDD-…" autocomplete="off" required>
+            <button class="button button-primary button-small" type="submit" aria-label="Check transaction status">Check</button>
+          </form>
+          <div id="transaction-detail" class="transaction-detail" aria-live="polite">
+            <span class="empty-mark">—</span><span>Transaction details will appear here.</span>
+          </div>
+          <div class="transaction-actions">
+            <button class="text-button" type="button" data-transaction-action="receipt">Receipt</button>
+            <button class="text-button" type="button" data-transaction-action="retry">Retry</button>
+            <button class="text-button text-danger" type="button" data-transaction-action="refund">Refund</button>
+          </div>
+        </section>
+
+        <section id="rate-card" class="card rates-panel" aria-labelledby="rates-title">
+          <div class="card-heading">
+            <div>
+              <p class="card-kicker">03 · PRICING</p>
+              <h2 id="rates-title">Active rate card</h2>
+            </div>
+            <button id="refresh-rates" class="button button-outline button-small" type="button" aria-label="Refresh rates">Refresh</button>
+          </div>
+          <div class="table-scroll">
+            <table class="rates-table">
+              <thead><tr><th>Vehicle</th><th>Hourly</th><th>Daily cap</th></tr></thead>
+              <tbody id="rates-body"><tr><td colspan="3" class="table-message">Loading rate card…</td></tr></tbody>
+            </table>
+          </div>
+          <p class="rate-footnote">Partial hours round up to the next hour. Simulated transactions do not charge real funds.</p>
+        </section>
+      </div>
+    </section>
+
+    <section class="card history-panel" aria-labelledby="history-title">
+      <div class="card-heading history-heading">
+        <div>
+          <p class="card-kicker">04 · RECORDS</p>
+          <h2 id="history-title">Payment history</h2>
+        </div>
+        <form id="history-form" class="history-controls">
+          <label class="visually-hidden" for="history-user-id">User ID</label>
+          <input id="history-user-id" type="number" min="1" placeholder="User ID" required>
+          <label class="visually-hidden" for="history-status">Filter by status</label>
+          <select id="history-status">
+            <option value="">All statuses</option>
+            <option value="success">Success</option>
+            <option value="pending">Pending</option>
+            <option value="failed">Failed</option>
+            <option value="refunded">Refunded</option>
+          </select>
+          <button class="button button-primary button-small" type="submit">Load history <span aria-hidden="true">→</span></button>
+        </form>
+      </div>
+      <div class="table-scroll">
+        <table class="history-table">
+          <thead>
+            <tr><th>Transaction</th><th>Booking</th><th>Vehicle</th><th>Duration</th><th>Amount</th><th>Method</th><th>Status</th><th>Date</th></tr>
+          </thead>
+          <tbody id="history-body"><tr><td colspan="8" class="table-message">Enter a user ID to view payment records.</td></tr></tbody>
+        </table>
+      </div>
+      <div id="history-count" class="history-count"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="section-wrap footer-main">
+      <a class="brand footer-brand" href="/" aria-label="ParkEase home"><span class="brand-mark" aria-hidden="true">P</span><span>Park<span class="brand-accent">Ease</span></span></a>
+      <p>Simulated fee calculation, receipts and transaction history for ParkEase.</p>
+      <nav aria-label="Legal and help">
+        <a href="/">Account</a>
+        <a href="/privacy">Privacy &amp; storage</a>
+        <a href="/terms">Terms</a>
+        <a href="/api/health">API health</a>
+        <button class="footer-settings" id="change-storage-settings" type="button">Storage settings</button>
+      </nav>
+    </div>
+    <div class="section-wrap footer-bottom">
+      <span>ParkEase</span>
+      <span>Simulated payment gateway for demonstration; no real charges are made.</span>
+    </div>
+  </footer>
+
+  <aside class="storage-notice" id="storage-notice" aria-label="Browser storage and measurement choices" hidden>
+    <div><p class="notice-title">Your browser storage choices</p><p>Essential storage keeps you signed in and remembers your theme. Optional campaign measurement stays in this tab only and is never sent to an analytics server.</p>{% if google_client_id %}<p>When you choose Google sign-in, Google Identity Services may use Google cookies.</p>{% endif %}<a href="/privacy">Read the storage notice</a></div>
+    <div class="notice-actions"><button class="button button-outline button-small" id="dismiss-storage-notice" type="button">Essential only</button><button class="button button-primary button-small" id="allow-measurement" type="button">Allow measurement</button></div>
+  </aside>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div class="visually-hidden" id="site-announcements" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>

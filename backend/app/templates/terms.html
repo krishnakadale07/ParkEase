@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Terms — ParkEase</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header"><div class="header-inner"><a class="brand" href="/" aria-label="ParkEase home"><span class="brand-mark" aria-hidden="true">P</span><span>Park<span class="brand-accent">Ease</span></span></a><nav class="policy-nav" aria-label="Main navigation"><a href="/">Home</a><a href="/parking">Find parking</a><a href="/book">Book parking</a><a href="/payments">Payments</a><a href="/admin">Admin</a><a href="/privacy">Privacy</a><button class="icon-button theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme"><svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.4A8.5 8.5 0 0 1 8.6 3.5 8.6 8.6 0 1 0 20.5 15.4Z"/></svg></button></nav></div></header>
+  <main id="main" class="policy-main section-wrap">
+    <p class="eyebrow">PARKEASE · TERMS</p>
+    <h1>Terms of<br><span class="text-accent">use.</span></h1>
+    <p class="policy-updated">Draft service information · Updated November 27, 2026</p>
+    <div class="policy-callout"><strong>Draft, not launch-ready legal terms.</strong> The operator, jurisdiction, parking services, payment terms, cancellation rules and dispute process are not configured in this project. A qualified reviewer and the ParkEase operator must supply and approve terms that accurately describe the real service before launch.</div>
+    <section class="policy-section"><h2>What this project currently provides</h2><p>The current website supports ParkEase account registration, sign-in, profile management, password changes and viewing booking history associated with an account. It does not currently create or modify parking bookings, process payments, or provide a parking inventory.</p></section>
+    <section class="policy-section"><h2>Account responsibilities</h2><p>Users should provide accurate account details, keep their credentials private and sign out when using a shared device. Account access is protected by expiring bearer tokens. The operator should publish the support contact and account recovery process before real users depend on this service.</p></section>
+    <section class="policy-section"><h2>Parking, payments and cancellations</h2><p>No booking, payment, refund or cancellation rules can be stated truthfully yet: those services are not implemented in this repository. Do not rely on this site as a booking or payment service until the operator publishes the applicable terms and implements those functions.</p></section>
+    <section class="policy-section"><h2>Operator and governing law</h2><p>The responsible legal entity, address, governing law, dispute-resolution process and effective date have not been provided. These details must be completed and reviewed for the jurisdictions in which ParkEase operates.</p></section>
+    <a class="button button-primary" href="/">Back to ParkEase</a>
+  </main>
+  <footer class="site-footer"><div class="section-wrap footer-bottom"><a href="/">ParkEase</a><button class="footer-settings" id="change-storage-settings" type="button">Storage settings</button><span>Draft terms; operator and legal review required before production.</span></div></footer>
+  <aside class="storage-notice" id="storage-notice" aria-label="Browser storage and measurement choices" hidden><div><p class="notice-title">Your browser storage choices</p><p>Essential storage keeps you signed in and remembers your theme. Optional campaign measurement stays in this tab only and is never sent to an analytics server.</p>{% if google_client_id %}<p>When you choose Google sign-in, Google Identity Services may use Google cookies.</p>{% endif %}<a href="/privacy">Read the storage notice</a></div><div class="notice-actions"><button class="button button-outline button-small" id="dismiss-storage-notice" type="button">Essential only</button><button class="button button-primary button-small" id="allow-measurement" type="button">Allow measurement</button></div></aside>
+  <div class="visually-hidden" id="site-announcements" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>

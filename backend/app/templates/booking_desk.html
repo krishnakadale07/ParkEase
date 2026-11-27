@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f5f7fc">
+  <meta name="description" content="Check parking slot availability, reserve a slot, check booking status and cancel reservations in ParkEase.">
+  <title>Book parking — ParkEase</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/booking.css') }}">
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/booking.js') }}" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="ParkEase home">
+        <span class="brand-mark" aria-hidden="true">P</span>
+        <span>Park<span class="brand-accent">Ease</span></span>
+      </a>
+      <button class="icon-button mobile-menu-toggle" id="mobile-menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation" aria-label="Open navigation menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <nav class="primary-navigation" id="primary-navigation" aria-label="Main navigation">
+        <a href="/">Account</a>
+        <a href="/parking">Find parking</a>
+        <a href="/book" aria-current="page">Book parking</a>
+        <a href="/payments">Payments</a>
+        <a href="/admin">Admin</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+        <button class="icon-button theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme">
+          <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+          <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.4A8.5 8.5 0 0 1 8.6 3.5 8.6 8.6 0 1 0 20.5 15.4Z"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="section-wrap booking-main">
+    <section class="booking-header" aria-labelledby="booking-page-title">
+      <div>
+        <p class="eyebrow"><span class="eyebrow-dot"></span> PARKEASE · SLOT RESERVATIONS</p>
+        <h1 id="booking-page-title">Book your <span class="text-accent">parking slot.</span></h1>
+        <p class="booking-lede">Choose a parking facility, check live slot availability for your time window, reserve your bay and proceed to payment.</p>
+      </div>
+      <div class="booking-header-actions">
+        <a class="button button-outline button-small" href="/parking">Browse locations</a>
+        <a class="button button-outline button-small" href="/payments">Payment desk →</a>
+      </div>
+    </section>
+
+    <section class="booking-grid" aria-label="Booking tools">
+      <section class="card" aria-labelledby="create-booking-title">
+        <div class="card-heading">
+          <div>
+            <p class="card-kicker">01 · NEW RESERVATION</p>
+            <h2 id="create-booking-title">Reserve a slot</h2>
+          </div>
+          <span class="card-icon" aria-hidden="true">01</span>
+        </div>
+
+        <form id="booking-form" class="form-stack">
+          <div class="field-row">
+            <div class="form-field">
+              <label for="booking-location">Parking location</label>
+              <select id="booking-location" name="parking_location_id" required>
+                <option value="">Loading locations…</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="booking-slot">Parking slot</label>
+              <select id="booking-slot" name="slot_id" required>
+                <option value="">Select a location first</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="form-field">
+              <label for="booking-date">Date</label>
+              <input id="booking-date" name="booking_date" type="date" required>
+            </div>
+            <div class="form-field">
+              <label for="booking-user-id">User ID</label>
+              <input id="booking-user-id" name="user_id" type="number" min="1" value="1" required>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="form-field">
+              <label for="booking-start">Start time</label>
+              <input id="booking-start" name="start_time" type="time" required>
+            </div>
+            <div class="form-field">
+              <label for="booking-end">End time</label>
+              <input id="booking-end" name="end_time" type="time" required>
+            </div>
+          </div>
+
+          <div class="fee-preview" aria-live="polite">
+            <div class="preview-copy">
+              <span class="preview-label">ESTIMATED TOTAL</span>
+              <span id="booking-estimate-note">Select location and times to preview</span>
+            </div>
+            <strong id="booking-estimate-amount">--</strong>
+          </div>
+
+          <p class="form-message" id="availability-message" role="status" aria-live="polite"></p>
+
+          <div class="booking-actions">
+            <button id="check-availability-btn" class="button button-outline" type="button">Check availability</button>
+            <button id="create-booking-btn" class="button button-primary" type="submit">Confirm booking <span aria-hidden="true">→</span></button>
+          </div>
+        </form>
+
+        <div id="booking-result" class="booking-result" hidden aria-live="polite"></div>
+      </section>
+
+      <section class="card" aria-labelledby="lookup-booking-title">
+        <div class="card-heading">
+          <div>
+            <p class="card-kicker">02 · STATUS &amp; CANCELLATION</p>
+            <h2 id="lookup-booking-title">Manage a booking</h2>
+          </div>
+          <span class="card-icon" aria-hidden="true">02</span>
+        </div>
+
+        <form id="booking-lookup-form" class="lookup-form">
+          <label class="visually-hidden" for="lookup-booking-id">Booking ID</label>
+          <input id="lookup-booking-id" type="text" placeholder="PK-… or numeric ID" autocomplete="off" required>
+          <button class="button button-primary button-small" type="submit">Check</button>
+        </form>
+
+        <div id="lookup-booking-detail" class="booking-detail" aria-live="polite">
+          <span class="empty-mark">—</span><span>Enter a booking ID to inspect status or cancel.</span>
+        </div>
+
+        <div class="lookup-actions">
+          <button class="text-button" type="button" id="lookup-status-btn">Refresh status</button>
+          <button class="text-button text-danger" type="button" id="lookup-cancel-btn">Cancel booking</button>
+          <a class="text-button" id="lookup-pay-link" href="/payments" hidden>Proceed to payment →</a>
+        </div>
+      </section>
+    </section>
+
+    <section class="card history-panel" aria-labelledby="my-bookings-title">
+      <div class="card-heading history-heading">
+        <div>
+          <p class="card-kicker">03 · RESERVATIONS</p>
+          <h2 id="my-bookings-title">Bookings for user</h2>
+        </div>
+        <form id="my-bookings-form" class="history-controls">
+          <label class="visually-hidden" for="my-bookings-user-id">User ID</label>
+          <input id="my-bookings-user-id" type="number" min="1" value="1" required>
+          <button class="button button-primary button-small" type="submit">Load bookings →</button>
+        </form>
+      </div>
+      <div class="table-scroll">
+        <table class="bookings-table">
+          <thead>
+            <tr><th>BOOKING ID</th><th>LOCATION</th><th>SLOT</th><th>DATE &amp; WINDOW</th><th>AMOUNT</th><th>STATUS</th><th>ACTIONS</th></tr>
+          </thead>
+          <tbody id="my-bookings-body"><tr><td colspan="7" class="table-message">Loading bookings…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="section-wrap footer-main">
+      <a class="brand footer-brand" href="/" aria-label="ParkEase home"><span class="brand-mark" aria-hidden="true">P</span><span>Park<span class="brand-accent">Ease</span></span></a>
+      <p>Check slot availability, create reservations and connect directly to ParkEase payments.</p>
+      <nav aria-label="Legal and help">
+        <a href="/">Account</a>
+        <a href="/parking">Find parking</a>
+        <a href="/payments">Payments</a>
+        <a href="/admin">Admin</a>
+        <a href="/privacy">Privacy &amp; storage</a>
+        <a href="/terms">Terms</a>
+        <button class="footer-settings" id="change-storage-settings" type="button">Storage settings</button>
+      </nav>
+    </div>
+    <div class="section-wrap footer-bottom">
+      <span>ParkEase</span>
+      <span>Reservations validate overlapping time windows before confirming.</span>
+    </div>
+  </footer>
+
+  <aside class="storage-notice" id="storage-notice" aria-label="Browser storage and measurement choices" hidden>
+    <div><p class="notice-title">Your browser storage choices</p><p>Essential storage keeps you signed in and remembers your theme. Optional campaign measurement stays in this tab only and is never sent to an analytics server.</p>{% if google_client_id %}<p>When you choose Google sign-in, Google Identity Services may use Google cookies.</p>{% endif %}<a href="/privacy">Read the storage notice</a></div>
+    <div class="notice-actions"><button class="button button-outline button-small" id="dismiss-storage-notice" type="button">Essential only</button><button class="button button-primary button-small" id="allow-measurement" type="button">Allow measurement</button></div>
+  </aside>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div class="visually-hidden" id="site-announcements" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>

@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f5f7fc">
+  <meta name="description" content="ParkEase administration console for locations, slots, reservations, customers, payments, reports and settings.">
+  <title>Admin console — ParkEase</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/admin.js') }}" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="ParkEase home">
+        <span class="brand-mark" aria-hidden="true">P</span>
+        <span>Park<span class="brand-accent">Ease</span></span>
+      </a>
+      <button class="icon-button mobile-menu-toggle" id="mobile-menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation" aria-label="Open navigation menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <nav class="primary-navigation" id="primary-navigation" aria-label="Main navigation">
+        <a href="/">Account</a>
+        <a href="/parking">Find parking</a>
+        <a href="/book">Book parking</a>
+        <a href="/payments">Payments</a>
+        <a href="/admin" aria-current="page">Admin</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+        <button class="icon-button theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme">
+          <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+          <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.4A8.5 8.5 0 0 1 8.6 3.5 8.6 8.6 0 1 0 20.5 15.4Z"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="section-wrap admin-main">
+    <section id="loginScreen" class="admin-login-screen hidden" aria-labelledby="admin-login-title">
+      <div class="card admin-login-card">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> PARKEASE · ADMIN CONSOLE</p>
+        <h1 id="admin-login-title">Operations <span class="text-accent">sign in.</span></h1>
+        <p class="admin-lede">Sign in with an administrator account to manage parking locations, slots, reservations, customers and reports.</p>
+        <form id="loginForm" class="form-stack">
+          <label for="admin-login-email">Administrator email</label>
+          <input id="admin-login-email" name="email" type="email" autocomplete="username" placeholder="admin@example.com" required>
+          <label for="admin-login-password">Password</label>
+          <input id="admin-login-password" name="password" type="password" autocomplete="current-password" required>
+          <p id="loginError" class="form-message" data-kind="error" role="status" aria-live="polite"></p>
+          <button class="button button-primary button-large" type="submit">Sign in to console <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="admin-login-note">Create an administrator via <code>flask --app run.py create-admin</code> or promote a user from <a href="/">Account</a>.</p>
+      </div>
+    </section>
+
+    <section id="appShell" class="admin-shell hidden" aria-label="ParkEase Admin Console">
+      <div class="admin-topbar">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-dot"></span> WORKSPACE / <span id="crumb">OVERVIEW</span></p>
+          <div class="admin-subbar">
+            <span class="live-dot">System operational</span>
+            <span class="admin-date" id="currentDate"></span>
+          </div>
+        </div>
+        <div class="admin-user-actions">
+          <span class="admin-badge" id="adminIdentity">ParkEase Admin</span>
+          <button class="button button-outline button-small" id="logoutBtn" type="button">Sign out</button>
+        </div>
+      </div>
+
+      <nav class="admin-tabs" aria-label="Admin sections">
+        <button class="admin-tab active" type="button" data-page="overview">Overview</button>
+        <button class="admin-tab" type="button" data-page="locations">Parking locations</button>
+        <button class="admin-tab" type="button" data-page="slots">Slot management</button>
+        <button class="admin-tab" type="button" data-page="bookings">Reservations</button>
+        <button class="admin-tab" type="button" data-page="users">Customers</button>
+        <button class="admin-tab" type="button" data-page="payments">Payments</button>
+        <button class="admin-tab" type="button" data-page="reports">Reports</button>
+        <button class="admin-tab" type="button" data-page="settings">Settings</button>
+      </nav>
+
+      <section class="admin-page active" id="page-overview">
+        <div class="page-heading">
+          <div>
+            <h1>Network <span class="text-accent">overview.</span></h1>
+            <p class="admin-lede">Live capacity, reservations and payment collections across your parking facilities.</p>
+          </div>
+          <button class="button button-outline button-small" id="refreshBtn" type="button">Refresh data</button>
+        </div>
+
+        <div class="stats-grid">
+          <article class="card stat-card"><div class="stat-top"><span>Active locations</span><span class="card-icon">01</span></div><div class="stat-value" id="statLocations">—</div><span class="stat-pill">Active facilities</span></article>
+          <article class="card stat-card"><div class="stat-top"><span>Available slots</span><span class="card-icon">02</span></div><div class="stat-value" id="statAvailable">—</div><span class="stat-pill">Ready to book</span></article>
+          <article class="card stat-card"><div class="stat-top"><span>Active reservations</span><span class="card-icon">03</span></div><div class="stat-value" id="statBookings">—</div><span class="stat-pill">Confirmed + active</span></article>
+          <article class="card stat-card"><div class="stat-top"><span>Total revenue</span><span class="card-icon">04</span></div><div class="stat-value" id="statRevenue">—</div><span class="stat-pill">Successful payments</span></article>
+        </div>
+
+        <div class="overview-grid">
+          <article class="card">
+            <div class="card-heading">
+              <div><p class="card-kicker">LIVE SNAPSHOT</p><h3>Parking occupancy</h3></div>
+              <span class="card-icon" id="occupancyPct">0%</span>
+            </div>
+            <div class="occupancy-wrap">
+              <div class="donut-ring" id="occupancyDonut" role="img" aria-label="Parking occupancy ring">
+                <div class="donut-center"><strong id="occupancyCenter">0%</strong><small>occupied</small></div>
+              </div>
+              <div class="legend">
+                <div><i class="legend-dot blue-dot"></i><span>Occupied / reserved</span><strong id="occupiedCount">—</strong></div>
+                <div><i class="legend-dot pale-dot"></i><span>Available</span><strong id="availableCount">—</strong></div>
+                <div class="legend-total"><span>Total capacity</span><strong id="totalSlots">—</strong></div>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-heading">
+              <div><p class="card-kicker">CAPACITY BY FACILITY</p><h3>Location performance</h3></div>
+              <button class="text-button" type="button" data-goto="locations">View all →</button>
+            </div>
+            <div id="locationBars" class="location-bars"></div>
+          </article>
+        </div>
+
+        <article class="card">
+          <div class="card-heading">
+            <div><p class="card-kicker">LATEST ACTIVITY</p><h3>Recent reservations</h3></div>
+            <button class="text-button" type="button" data-goto="bookings">All reservations →</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>BOOKING ID</th><th>CUSTOMER</th><th>LOCATION</th><th>DATE &amp; TIME</th><th>AMOUNT</th><th>STATUS</th></tr></thead>
+              <tbody id="recentTable"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section class="admin-page" id="page-locations">
+        <div class="page-heading">
+          <div><h1>Parking <span class="text-accent">locations.</span></h1><p class="admin-lede">Manage facilities, hourly pricing and bay capacity.</p></div>
+          <button class="button button-primary button-small" id="addLocationBtn" type="button">+ Add location</button>
+        </div>
+        <div class="toolbar">
+          <label class="search-control toolbar-search"><span class="visually-hidden">Search locations</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg><input id="locationSearch" placeholder="Search locations…"></label>
+          <select id="locationFilter" aria-label="Filter locations by status"><option value="all">All statuses</option><option>Active</option><option>Inactive</option></select>
+        </div>
+        <div id="locationsGrid" class="location-grid"></div>
+      </section>
+
+      <section class="admin-page" id="page-slots">
+        <div class="page-heading">
+          <div><h1>Slot <span class="text-accent">management.</span></h1><p class="admin-lede">Monitor and update individual parking bay statuses.</p></div>
+        </div>
+        <div class="toolbar">
+          <label class="search-control toolbar-search"><span class="visually-hidden">Search slots</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg><input id="slotSearch" placeholder="Search slot or location…"></label>
+          <select id="slotLocation" aria-label="Filter by location"><option value="all">All locations</option></select>
+          <select id="slotStatus" aria-label="Filter by slot status"><option value="all">All statuses</option><option>Available</option><option>Occupied</option><option>Reserved</option><option>Maintenance</option></select>
+        </div>
+        <div class="slot-summary" id="slotSummary"></div>
+        <div class="card"><div class="table-wrap"><table><thead><tr><th>SLOT ID</th><th>LOCATION</th><th>VEHICLE</th><th>STATUS</th><th>UPDATE STATUS</th></tr></thead><tbody id="slotsTable"></tbody></table></div></div>
+      </section>
+
+      <section class="admin-page" id="page-bookings">
+        <div class="page-heading">
+          <div><h1>Parking <span class="text-accent">reservations.</span></h1><p class="admin-lede">Review customer bookings and manage reservation status.</p></div>
+        </div>
+        <div class="toolbar">
+          <label class="search-control toolbar-search"><span class="visually-hidden">Search reservations</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg><input id="bookingSearch" placeholder="Search booking or customer…"></label>
+          <select id="bookingStatus" aria-label="Filter by reservation status"><option value="all">All statuses</option><option>Confirmed</option><option>Active</option><option>Completed</option><option>Cancelled</option></select>
+        </div>
+        <div class="card"><div class="table-wrap"><table><thead><tr><th>BOOKING</th><th>CUSTOMER</th><th>PARKING</th><th>TIME WINDOW</th><th>AMOUNT</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody id="bookingsTable"></tbody></table></div></div>
+      </section>
+
+      <section class="admin-page" id="page-users">
+        <div class="page-heading">
+          <div><h1>Customer <span class="text-accent">directory.</span></h1><p class="admin-lede">Manage registered customers and account access.</p></div>
+          <button class="button button-primary button-small" id="addUserBtn" type="button">+ Add customer</button>
+        </div>
+        <div class="toolbar">
+          <label class="search-control toolbar-search"><span class="visually-hidden">Search customers</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg><input id="userSearch" placeholder="Search name, email or phone…"></label>
+          <select id="userStatus" aria-label="Filter by customer status"><option value="all">All users</option><option>Active</option><option>Blocked</option></select>
+        </div>
+        <div class="card"><div class="table-wrap"><table><thead><tr><th>CUSTOMER</th><th>PHONE</th><th>JOINED</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody id="usersTable"></tbody></table></div></div>
+      </section>
+
+      <section class="admin-page" id="page-payments">
+        <div class="page-heading">
+          <div><h1>Payment <span class="text-accent">ledger.</span></h1><p class="admin-lede">Track payment collections and simulated transaction records.</p></div>
+          <a class="button button-outline button-small" href="/payments">Open payment desk →</a>
+        </div>
+        <div class="stats-grid compact-stats">
+          <article class="card stat-card"><div class="stat-top"><span>Collected revenue</span><span class="card-icon">₹</span></div><div class="stat-value" id="paymentRevenue">—</div><span class="stat-pill">Paid transactions</span></article>
+          <article class="card stat-card"><div class="stat-top"><span>Total transactions</span><span class="card-icon">#</span></div><div class="stat-value" id="paymentCount">—</div><span class="stat-pill">All records</span></article>
+        </div>
+        <div class="toolbar">
+          <label class="search-control toolbar-search"><span class="visually-hidden">Search transactions</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg><input id="paymentSearch" placeholder="Search transaction or customer…"></label>
+          <select id="paymentStatus" aria-label="Filter by payment status"><option value="all">All statuses</option><option>Paid</option><option>Pending</option><option>Failed</option><option>Refunded</option></select>
+        </div>
+        <div class="card"><div class="table-wrap"><table><thead><tr><th>TRANSACTION</th><th>BOOKING ID</th><th>CUSTOMER</th><th>DATE</th><th>METHOD</th><th>AMOUNT</th><th>STATUS</th></tr></thead><tbody id="paymentsTable"></tbody></table></div></div>
+      </section>
+
+      <section class="admin-page" id="page-reports">
+        <div class="page-heading">
+          <div><h1>Facility <span class="text-accent">reports.</span></h1><p class="admin-lede">Capacity, utilization and revenue summary across locations.</p></div>
+          <button class="button button-outline button-small" id="exportReport" type="button">Export CSV ↓</button>
+        </div>
+        <div class="card">
+          <div class="card-heading"><div><p class="card-kicker">SUMMARY</p><h3>Facility performance</h3></div></div>
+          <div class="table-wrap"><table><thead><tr><th>LOCATION</th><th>CITY</th><th>TOTAL SLOTS</th><th>OCCUPIED</th><th>AVAILABLE</th><th>REVENUE</th></tr></thead><tbody id="reportsTable"></tbody></table></div>
+        </div>
+        <div class="policy-callout report-note"><strong>How to read this report:</strong> Occupancy includes slots marked Occupied or Reserved. Revenue reflects successful payment records linked to bookings at each facility.</div>
+      </section>
+
+      <section class="admin-page" id="page-settings">
+        <div class="page-heading">
+          <div><h1>Workspace <span class="text-accent">settings.</span></h1><p class="admin-lede">Configure core details for your ParkEase deployment.</p></div>
+        </div>
+        <div class="card settings-panel">
+          <form id="settingsForm" class="form-stack">
+            <div class="form-grid">
+              <div class="form-field"><label for="setting-site-name">Platform name</label><input id="setting-site-name" name="site_name" required></div>
+              <div class="form-field"><label for="setting-support-email">Support email</label><input id="setting-support-email" name="support_email" type="email" required></div>
+              <div class="form-field"><label for="setting-currency">Currency</label><select id="setting-currency" name="currency"><option value="INR">INR – Indian Rupee</option><option value="USD">USD – US Dollar</option></select></div>
+              <div class="form-field"><label for="setting-buffer">Booking buffer (minutes)</label><input id="setting-buffer" name="booking_buffer" type="number" min="0" max="180" required></div>
+            </div>
+            <div class="settings-footer">
+              <span class="admin-lede">Changes are saved to the ParkEase database.</span>
+              <button class="button button-primary" type="submit">Save changes</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <dialog class="admin-dialog" id="adminModal" aria-labelledby="modalTitle">
+    <div class="dialog-heading">
+      <div><p class="eyebrow">PARKEASE MANAGEMENT</p><h2 id="modalTitle">Add location</h2></div>
+      <button class="icon-button dialog-close" id="modalClose" type="button" aria-label="Close dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </div>
+    <form id="modalForm" class="form-stack">
+      <div id="modalFields" class="form-grid"></div>
+      <p id="modalError" class="form-message" data-kind="error" role="status" aria-live="polite"></p>
+      <div class="confirm-actions">
+        <button type="button" class="button button-outline" id="modalCancel">Cancel</button>
+        <button type="submit" class="button button-primary" id="modalSubmit">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="section-wrap footer-main">
+      <a class="brand footer-brand" href="/" aria-label="ParkEase home"><span class="brand-mark" aria-hidden="true">P</span><span>Park<span class="brand-accent">Ease</span></span></a>
+      <p>Operations, slot inventory, reservations and analytics for ParkEase.</p>
+      <nav aria-label="Legal and help">
+        <a href="/">Account</a>
+        <a href="/parking">Find parking</a>
+        <a href="/book">Book parking</a>
+        <a href="/payments">Payments</a>
+        <a href="/privacy">Privacy &amp; storage</a>
+        <a href="/terms">Terms</a>
+        <button class="footer-settings" id="change-storage-settings" type="button">Storage settings</button>
+      </nav>
+    </div>
+    <div class="section-wrap footer-bottom">
+      <span>ParkEase Admin Console</span>
+      <span>Administrative actions require an authenticated administrator account.</span>
+    </div>
+  </footer>
+
+  <aside class="storage-notice" id="storage-notice" aria-label="Browser storage and measurement choices" hidden>
+    <div><p class="notice-title">Your browser storage choices</p><p>Essential storage keeps you signed in and remembers your theme. Optional campaign measurement stays in this tab only and is never sent to an analytics server.</p>{% if google_client_id %}<p>When you choose Google sign-in, Google Identity Services may use Google cookies.</p>{% endif %}<a href="/privacy">Read the storage notice</a></div>
+    <div class="notice-actions"><button class="button button-outline button-small" id="dismiss-storage-notice" type="button">Essential only</button><button class="button button-primary button-small" id="allow-measurement" type="button">Allow measurement</button></div>
+  </aside>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div class="visually-hidden" id="site-announcements" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
