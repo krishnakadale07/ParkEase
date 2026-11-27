@@ -8,6 +8,12 @@ from sqlalchemy import URL
 load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
 
+def is_vercel_runtime() -> bool:
+    return bool(
+        os.getenv("VERCEL") or os.getenv("VERCEL_ENV") or os.getenv("NOW_REGION")
+    )
+
+
 def _vercel_temp_sqlite_uri() -> str:
     temp_db = Path(tempfile.gettempdir()) / "parkease.db"
     return f"sqlite:///{temp_db.as_posix()}"
@@ -19,7 +25,7 @@ def build_database_uri() -> str | URL:
         if database_url.startswith("postgres://"):
             return database_url.replace("postgres://", "postgresql://", 1)
         return database_url
-    if os.getenv("VERCEL") and not os.getenv("DB_HOST"):
+    if is_vercel_runtime() and not os.getenv("DB_HOST"):
         return _vercel_temp_sqlite_uri()
     return URL.create(
         "mysql+pymysql",

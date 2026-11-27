@@ -1,0 +1,8 @@
+backend/venv
+backend/instance
+backend/tests
+backend/.env
+.env
+**/__pycache__
+*.pyc
+*.db

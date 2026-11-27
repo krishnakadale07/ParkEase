@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 import hashlib
 import os
+from pathlib import Path
 import secrets
 
 import click
@@ -10,7 +11,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.exc import OperationalError
 from werkzeug.security import generate_password_hash
 
-from app.config import Config, build_database_uri
+from app.config import Config, build_database_uri, is_vercel_runtime
 from app.extensions import db, jwt, migrate
 from app.models import (
     Booking,
@@ -32,12 +33,19 @@ from app.services.admin_service import seed_admin_demo
 from app.services.payment_service import seed_default_rates
 
 
+APP_DIR = Path(__file__).resolve().parent
+
+
 def create_app(test_config=None):
-    app = Flask(__name__)
+    app = Flask(
+        __name__,
+        template_folder=str(APP_DIR / "templates"),
+        static_folder=str(APP_DIR / "static"),
+    )
     app.config.from_object(Config)
     if test_config:
         app.config.update(test_config)
-    elif os.getenv("VERCEL"):
+    elif is_vercel_runtime():
         app.config["SQLALCHEMY_DATABASE_URI"] = build_database_uri()
         app.config["SECRET_KEY"] = os.getenv("SECRET_KEY") or app.config.get("SECRET_KEY")
         app.config["JWT_SECRET_KEY"] = os.getenv("JWT_SECRET_KEY") or app.config.get("JWT_SECRET_KEY")
@@ -52,7 +60,7 @@ def create_app(test_config=None):
         or secret_key == jwt_secret_key
     )
     if invalid_keys:
-        if os.getenv("VERCEL") and not test_config:
+        if is_vercel_runtime() and not test_config:
             seed = os.getenv("VERCEL_DEPLOYMENT_ID") or secrets.token_hex(32)
             app.config["SECRET_KEY"] = hashlib.sha256(f"{seed}:session".encode()).hexdigest()
             app.config["JWT_SECRET_KEY"] = hashlib.sha256(f"{seed}:jwt".encode()).hexdigest()
@@ -244,12 +252,23 @@ def create_app(test_config=None):
         db.session.execute(select(User.id).limit(1))
         return {"status": "ok", "database": "ok"}
 
-    if not test_config and os.getenv("VERCEL"):
+    if not test_config and is_vercel_runtime():
         db_uri = str(app.config.get("SQLALCHEMY_DATABASE_URI") or "")
         if db_uri.startswith("sqlite:///"):
-            with app.app_context():
+            db_file = Path(db_uri.removeprefix("sqlite:///"))
+            def _ensure_vercel_sqlite():
+                if db_file.exists() and getattr(app, '_vercel_db_ready', False):
+                    return
                 db.create_all()
                 seed_default_rates()
                 seed_admin_demo()
+                app._vercel_db_ready = True
+
+            with app.app_context():
+                _ensure_vercel_sqlite()
+
+            @app.before_request
+            def ensure_vercel_db_on_request():
+                _ensure_vercel_sqlite()
 
     return app
